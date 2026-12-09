@@ -586,7 +586,9 @@ app = FastAPI(title="MyPA-MCP", version=__version__, lifespan=lifespan)
 
 @app.middleware("http")
 async def auth_middleware(request: Request, call_next):
-    if request.url.path == "/health":
+    # scope["path"] is what the router dispatches on; request.url is rebuilt
+    # from the Host header and can be spoofed on Starlette <= 1.0.0.
+    if request.scope["path"] == "/health":
         return await call_next(request)
     auth_header = request.headers.get("authorization", "")
     scope = classify_token(auth_header)

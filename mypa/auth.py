@@ -122,7 +122,10 @@ async def bearer_auth_middleware(request: Request, call_next):
 
     Sets `request.state.token_scope` and `request.state.user_id` for handlers.
     """
-    if request.url.path in UNAUTHENTICATED_PATHS:
+    # Check scope["path"] (what the router dispatches on), never request.url:
+    # Starlette <= 1.0.0 rebuilt request.url from the Host header, so a crafted
+    # Host could make request.url.path look public (GHSA-86qp-5c8j-p5mr).
+    if request.scope["path"] in UNAUTHENTICATED_PATHS:
         return await call_next(request)
 
     auth_header = request.headers.get("authorization", "")

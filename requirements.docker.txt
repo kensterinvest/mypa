@@ -12,6 +12,9 @@ python-telegram-bot>=21
 anthropic>=0.40
 apscheduler>=3.10
 slowapi
-pyjwt[crypto]>=2.8
-python-multipart>=0.0.9
+pyjwt[crypto]>=2.15
+python-multipart>=0.0.31
 Pillow>=10
+# Security floors (2026-12): see setup.sh
+starlette>=1.3.1
+certifi>=2026.10.18

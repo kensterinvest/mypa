@@ -115,8 +115,12 @@ sudo -u mypa "$TARGET_DIR/.venv/bin/pip" install --quiet \
     "fastapi>=0.110" "uvicorn[standard]>=0.27" "mcp>=1.27" \
     "sqlalchemy>=2" sqlcipher3-binary "pydantic>=2.5" "pydantic-settings>=2" \
     "psutil>=5.9" "httpx>=0.27" "python-telegram-bot>=21" \
-    "anthropic>=0.40" "apscheduler>=3.10" slowapi "pyjwt[crypto]>=2.8" \
-    "Pillow>=10"
+    "anthropic>=0.40" "apscheduler>=3.10" slowapi "pyjwt[crypto]>=2.15" \
+    "Pillow>=10" \
+    "starlette>=1.3.1" "python-multipart>=0.0.31" "certifi>=2026.10.18"
+# Security floors (2026-12): starlette >=1.3.1 (GHSA-86qp-5c8j-p5mr Host-header
+# path spoofing, GHSA-82w8-qh3p-5jfq form-limit DoS), python-multipart >=0.0.31
+# (parser DoS), pyjwt >=2.15 (16 advisories), certifi (current CA bundle).
 
 # ---------- 5. /etc/mypa/env ----------
 say "Configuring /etc/mypa/env…"
