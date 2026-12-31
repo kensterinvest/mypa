@@ -15,7 +15,7 @@ from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import QueuePool, StaticPool
 
 from .settings import settings
 
@@ -70,6 +70,15 @@ def _build_engine() -> Engine:
     engine = create_engine(
         "sqlite://",
         creator=_connect,
+        # The bare "sqlite://" URL looks like an in-memory DB, so SQLAlchemy would
+        # default to SingletonThreadPool. That pool closes connections still in use
+        # by other threads once more than 5 threads exist, which segfaults
+        # sqlcipher3. QueuePool hands each connection to one session at a time.
+        # Overflow must stay unlimited: the auth middleware opens a session on the
+        # event loop, so waiting for a free connection there deadlocks the app.
+        poolclass=QueuePool,
+        pool_size=20,
+        max_overflow=-1,
         future=True,
         echo=False,
         # connect-time pragma already set by _connect; events below are safe to run
